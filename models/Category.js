@@ -4,10 +4,20 @@ const categorySchema = new mongoose.Schema({
     name: {
         type: String,
         required: [true, "Category name is required"],
-        enum: ["gaming", "sports", "furniture", "kitchen"],
+        trim: true,
+        unique: [true, "Category already exists"]
+    },
+    description: {
+        type: String,
+        required: [true, "Category description is required"],
+        trim: true
+    },
+    slug: {
+        type: String,
+        required: [true, "Category slug is required"],
         trim: true
     }
 }, {timestamps: true});
 
 const Category = mongoose.model("Category", categorySchema);
-mongoose.exports = Category;
+module.exports = Category;

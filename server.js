@@ -1,8 +1,7 @@
 require("dotenv").config();
 const PORT = process.env.PORT || 3000;
-const mongoURI = process.env.MONGO_URI;
-const {connectDB} = require("./config/config");
-const app = require("./app");
+const {connectDB} = require("./db/connectDB.js");
+const app = require("./app.js");
 
 const startServer = async () => {
     await connectDB();

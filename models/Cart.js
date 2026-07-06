@@ -27,10 +27,11 @@ const cartSchema = new mongoose.Schema({
     }
 }, {timestamps: true});
 
-cartSchema.pre("save", next => {
+cartSchema.pre("save", function(next) {
     cartSchema.totalPrice = cartSchema.items.reduce((total, item) => {
         return total + (item.price * item.quantity);
     }, 0);
+    next();
 });
 
 const Cart = mongoose.model("Cart", cartSchema);

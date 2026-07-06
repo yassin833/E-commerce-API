@@ -1,0 +1,102 @@
+const Product = require("../models/Product.js");
+const {successMessage} = require("../utils/messages.js");
+const {AppError} = require("../middleware/errorHandler.js");
+
+async function getProducts(req, res, next) {
+    const page = parseInt(req.params.page, 10) || 1;
+    const limit = parseInt(req.params.limit, 10) || 1;
+    const skip = (page - 1) * limit;
+
+    if (page < 1 || limit < 1) {
+        return next(new AppError("Invalid pagination values", 400));
+    }
+
+    const {minPrice, maxPrice, inStock, category} = req.query;
+    const filter = {};
+    if (minPrice) {
+        filter.price = {
+            ...filter.price,
+            $gte: Number(minPrice)
+        }
+    }
+    if (maxPrice) {
+        filter.price = {
+            ...filter.price,
+            $lte: Number(maxPrice)
+        }
+    }
+    if (inStock) {
+        filter.inStock = inStock === "true";
+    }
+    if (category) {
+        filter.category = category;
+    }
+
+    //Pagination
+    //totalProducts refers to the number of documents
+    const [products, totalProducts] = await Promise.all([
+        Product.find(filter)
+        .skip(skip)
+        .limit(limit)
+        .sort({createdAt: -1})
+        .populate("category", "name"),
+        Product.countDocuments()
+    ]);
+    //calculate total pages that will be sent
+    const totalPages = Math.ceil(totalProducts / limit);
+    return successMessage(res, "Products retrieved successfully", {
+        products,
+        pagination: {
+            totalProducts,
+            totalPages,
+            currentPage: page,
+            limit
+        }
+    }, undefined, 200)
+}
+
+async function getProductById(req, res, next) {
+    const product = await Product.findById(req.params.id)
+    .populate("category", "name description");
+    if (!product) {
+        return next(new AppError("Product not found", 404));
+    }
+    return successMessage(res, "Product found!", product, undefined, 200);
+}
+
+async function createProduct(req, res, next) {
+    const newProduct = await Product.create(req.body);
+    return successMessage(res, "Product was successfully created", newProduct, undefined, 201);
+}
+
+async function updateProduct(req, res, next) {
+    const id = req.params.id;
+    const update = req.body;
+
+    const productToUpdate = await Product.findById(id);
+    if (!productToUpdate) {
+        return next(new AppError("Product not found", 404));
+    }
+
+    Object.assign(productToUpdate, update);
+    await productToUpdate.save();
+    return successMessage(res, "Product is updated successfully", productToUpdate, undefined, 200);
+    //Using Object.assign() and save() ensures pre('save') middleware runs.
+    //findByIdAndUpdate() does not trigger save middleware.
+}
+
+async function deleteProduct(req, res, next) {
+    const productToDelete = await Product.findByIdAndDelete(req.params.id);
+    if (!productToDelete) {
+        return next(new AppError("Product not found", 404));
+    }
+    return successMessage(res, "Product deleted successfully", productToDelete, undefined, 200);
+}
+
+module.exports = {
+    getProducts,
+    getProductById,
+    createProduct,
+    updateProduct,
+    deleteProduct
+}

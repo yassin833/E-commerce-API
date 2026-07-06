@@ -1,4 +1,5 @@
 const mongoose = require("mongoose");
+require("./Category.js");
 
 const productSchema = new mongoose.Schema({
     name: {
@@ -13,7 +14,7 @@ const productSchema = new mongoose.Schema({
         minLength: [10, "Description is too short"],
         trim: true
     },
-    image: {
+    images: {
         type: String, //path or URL
         required: [true, "Image for the product is required"],
         trim: true
@@ -35,13 +36,22 @@ const productSchema = new mongoose.Schema({
         required: [true, "Price is required"],
         default: 0
     },
-    countInStock: {
+    stock: {
         type: Number,
         min: [0, "count can't be negative"],
         required: [true, "count of products available is required"],
         default: 0
+    },
+    inStock: {
+        type: Boolean,
+        required: [true, "Product's state must be marked (in stock/out of stock"],
+        default: false
     }
 }, {timestamps: true});
+
+productSchema.pre("save", async function() {
+    this.inStock = this.stock > 0;
+});
 
 const Product = mongoose.model("Product", productSchema);
 
