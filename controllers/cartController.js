@@ -68,7 +68,6 @@ async function updateCart(req, res, next) {
     if (quantity === 0) {
         cartToUpdate.items.pull(itemToUpdate._id);
         await cartToUpdate.save();
-        console.log(cartToUpdate);
         return successMessage(res, "Item deleted from cart successfully", cartToUpdate, undefined, 200);
     } else {
         itemToUpdate.quantity = quantity;
