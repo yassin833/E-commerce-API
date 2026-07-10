@@ -6,6 +6,7 @@ const productSchema = new mongoose.Schema({
         type: String,
         required: [true, "Name field is required"],
         trim: true,
+        lowercase: true,
         minLength: [3, "Name is too short"]
     },
     description: {

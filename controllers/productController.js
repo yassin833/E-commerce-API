@@ -11,7 +11,7 @@ async function getProducts(req, res, next) {
         return next(new AppError("Invalid pagination values", 400));
     }
 
-    const {minPrice, maxPrice, inStock, category} = req.query;
+    const {minPrice, maxPrice, inStock, category, search} = req.query;
     const filter = {};
     if (minPrice) {
         filter.price = {
@@ -30,6 +30,12 @@ async function getProducts(req, res, next) {
     }
     if (category) {
         filter.category = category;
+    }
+    if (search) {
+        filter.$or = [
+            {name: {$regex: search, $options: "i"}},
+            {description: {$regex: search, $options: "i"}}
+        ];
     }
 
     //Pagination
