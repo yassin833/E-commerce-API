@@ -61,13 +61,13 @@ Before running the project, ensure you have the following installed:
 Clone the repository:
 
 ```bash
-git clone <repo-url>
+git clone https://github.com/yassin833/E-commerce-API.git
 ```
 
 Navigate to the project directory:
 
 ```bash
-cd <project-folder>
+cd first_term_pr
 ```
 
 Install dependencies:
