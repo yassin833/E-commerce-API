@@ -1,0 +1,607 @@
+{
+  "info": {
+    "_postman_id": "03f59211-5321-454c-97d6-e532693c6509",
+    "name": "E-Commerce API Dev",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "55900221",
+    "_collection_link": "https://go.postman.co/collection/55900221-03f59211-5321-454c-97d6-e532693c6509?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Cart",
+      "item": [
+        {
+          "name": "Add To Cart",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"product\": \"{{productId}}\",\r\n    \"quantity\": 3\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/cart/items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cart",
+                "items"
+              ]
+            },
+            "description": "## Add To Cart\n\nAdds a product item to the shopping cart.\n\n---\n\n### Endpoint\n\n`POST {{baseUrl}}/api/cart/items`\n\n---\n\n### Request Body\n\nSend a JSON payload with the following fields:\n\n| Field | Type | Required | Description |\n| --- | --- | --- | --- |\n| `product` | string | Yes | The ID of the product to add to the cart. Uses the `{{productId}}` variable. |\n| `quantity` | integer | Yes | The number of units to add. Must be a positive integer. |\n\n**Example:**\n\n``` json\n{\n    \"product\": {{productId}},\n    \"quantity\": 3\n}\n\n ```\n\n---\n\n### Variables Used\n\n| Variable | Description |\n| --- | --- |\n| `{{baseUrl}}` | The base URL of the API server (e.g. `http://localhost:5000`). |\n| `{{productId}}` | The ID of the product to be added to the cart. |\n\n---\n\n### Responses\n\n| Status | Description |\n| --- | --- |\n| `201 Created` | Item successfully added to the cart. Returns the new cart item. |\n| `400 Bad Request` | Invalid request body (e.g. missing required fields or invalid quantity). |\n| `404 Not Found` | The specified product was not found. |"
+          },
+          "response": []
+        },
+        {
+          "name": "Update Quantity",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"quantity\": 1\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/cart/items/{{productId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cart",
+                "items",
+                "{{productId}}"
+              ]
+            },
+            "description": "## Update Cart Item Quantity\n\nUpdates the quantity of a specific product in the shopping cart.\n\n### Endpoint\n\n`PATCH {{baseUrl}}/api/cart/items/{{productId}}`\n\n### Path Variables\n\n| Variable | Description |\n| --- | --- |\n| `productId` | The unique identifier of the product whose quantity should be updated. Sourced from the `productId` environment variable. |\n\n### Request Body\n\nSend a JSON object with the following field:\n\n| Field | Type | Required | Description |\n| --- | --- | --- | --- |\n| `quantity` | integer | Yes | The new quantity to set for the cart item. Must be a positive integer. Set to `0` to remove the item. |\n\n**Example:**\n\n``` json\n{\n    \"quantity\": 1\n}\n\n ```\n\n### Responses\n\n- **200 OK** – Cart item quantity updated successfully.\n    \n- **400 Bad Request** – Invalid quantity value or malformed request body.\n    \n- **404 Not Found** – Product not found in the cart or product doesn't exist.\n    \n\n### Notes\n\n- Uses the `baseUrl` and `productId` environment variables. Make sure the **E-Commerce API Dev** environment is selected before sending this request."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Item",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cart/items/{{productId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cart",
+                "items",
+                "{{productId}}"
+              ]
+            },
+            "description": "## Delete Item\n\nRemoves a specific item from the shopping cart by its product ID. This endpoint targets the cart item associated with the given `productId` and removes it from the shopping cart using its product ID.\n\n---\n\n### Endpoint\n\n`DELETE {{baseUrl}}/api/cart/items/{{productId}}`\n\n---\n\n### Path Parameters\n\n| Parameter | Type | Description |\n| --- | --- | --- |\n| `productId` | ObjectId (string) | The unique identifier of the product to remove from the cart. |\n\n---\n\n### Variables\n\n| Variable | Description |\n| --- | --- |\n| `{{baseUrl}}` | The base URL of the API (e.g., `https://api.example.com`). Configured in the active environment. |\n| `{{productId}}` | The ID of the product to be deleted from the cart. Configured in the active environment. |\n\n---\n\n### Success Response\n\n- **200 OK** — The item was successfully removed from the cart. A `204` response will have no response body.\n    \n\n---\n\n### Notes\n\n- If the specified `productId` does not exist in the cart, the API returns a **404 Not Found** response.\n    \n- Ensure the `productId` variable is set correctly in your environment before sending this request."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Cart",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cart",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cart"
+              ]
+            },
+            "description": "# Get Cart\n\nRetrieves the current shopping cart. Use this endpoint to display cart contents, item counts, and pricing information before proceeding to checkout.\n\n---\n\n## Endpoint\n\n**Method:** `GET`  \n**URL:** `{{baseUrl}}/api/cart`\n\n> `baseUrl` is an environment variable. Make sure the **E-Commerce API Dev** environment (or your target environment) is selected in Postman so that `{{baseUrl}}` resolves to the correct base URL. \n  \n\n---\n\n## Request Details\n\n| Component | Details |\n| --- | --- |\n| Query Params | None |\n| Headers | None required |\n| Request Body | None |\n\n---\n\n## Expected Response\n\nA successful request returns a **cart object** representing the current user's or session's cart.\n\n**Status:** `200 OK`\n\n``` json\n{\n  \"status\": true,\n  \"message\": \"Cart was found\",\n  \"data\": {\n    \"_id\": \"6a4ee27254ff904df80fdc90\",\n    \"totalPrice\": 0,\n    \"items\": [],\n    \"createdAt\": \"2026-07-08T23:51:14.181Z\",\n    \"updatedAt\": \"2026-07-10T17:43:53.931Z\",\n    \"__v\": 36\n  }\n}\n\n ```\n\n---\n\n## Notes\n\n- If the cart is empty, the `items` array will be returned as an empty list `[]`.\n    \n- This endpoint is read-only and does not modify the cart in any way."
+          },
+          "response": []
+        },
+        {
+          "name": "Clear Cart",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cart",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cart"
+              ]
+            },
+            "description": "# Clear Cart\n\nPermanently removes **all items** from the shopping cart in a single operation.\n\n---\n\n## Endpoint\n\n| Property | Value |\n| --- | --- |\n| **Method** | `DELETE` |\n| **URL** | `{{baseUrl}}/api/cart` |\n\n---\n\n## ⚠️ Important Note\n\nThis action is **irreversible**. Once the cart is cleared, all items are permanently removed and cannot be recovered. Use with caution.\n\n---\n\n## Request Details\n\n### Query Parameters\n\nNone required.\n\n### Headers\n\nNone required.\n\n### Request Body\n\nNone required.\n\n---\n\n## Response Behavior\n\n| Scenario | Expected Behavior |\n| --- | --- |\n| **Success** | All items are removed from the cart. Returns a success response confirming the cart has been cleared. |\n| **Empty Cart** | If the cart is already empty, the request should still return a success response. |\n| **Error** | Returns an appropriate error status code if the operation fails (e.g., `500 Internal server error` if the server cannot do its operations like db queries). |"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Products",
+      "item": [
+        {
+          "name": "Get All Products",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/products?limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "## Get All Products\n\nRetrieves a list of all available products in the catalog.\n\n### Request\n\n- **Method:** GET\n    \n- **URL:** `{{baseUrl}}/api/products`\n    \n- **Authentication:** None\n    \n\n### Query Parameters\n\n| Parameter | Type | Description |\n| --- | --- | --- |\n| `page` | integer | Page number for pagination |\n| `limit` | integer | Number of products per page |\n| `category` | string | Filter products by category |\n| `search` | string | Sort field (e.g. `price`, `name`) |\n\n### Response\n\n**Status: 200 OK**\n\n| Field | Type | Description |\n| --- | --- | --- |\n| `status` | boolean | Whether the request was successful |\n| `message` | string | Human-readable result message |\n| `data.products` | array | List of product objects |\n| `data.pagination` | object | Pagination metadata |\n\n#### Product Object\n\n| Field | Type | Description |\n| --- | --- | --- |\n| `_id` | string | Unique product identifier |\n| `name` | string | Product name |\n| `description` | string | Product description |\n| `images` | string | Product image filename |\n| `brand` | string | Product brand |\n| `category._id` | string | Category identifier |\n| `category.name` | string | Category name |\n| `price` | number | Product price |\n| `stock` | integer | Available stock quantity |\n| `inStock` | boolean | Whether the product is currently in stock |\n| `createdAt` | string (ISO 8601) | Timestamp when the product was created |\n| `updatedAt` | string (ISO 8601) | Timestamp when the product was last updated |\n\n#### Pagination Object\n\n| Field | Type | Description |\n| --- | --- | --- |\n| `totalProducts` | integer | Total number of products across all pages |\n| `totalPages` | integer | Total number of pages |\n| `currentPage` | integer | The current page number |\n| `limit` | integer | Number of products returned per page |\n\n### Example Response\n\n``` json\n{\n  \"status\": true,\n  \"message\": \"Products retrieved successfully\",\n  \"data\": {\n    \"products\": [\n      {\n        \"_id\": \"6a4f96c4e1c47c9e9ec80eb6\",\n        \"name\": \"gaming mouse\",\n        \"description\": \"The best gaming mouse in the industry\",\n        \"images\": \"gamingMouse.jpg\",\n        \"brand\": \"Gamer4Ever\",\n        \"category\": {\n          \"_id\": \"6a4bfbd3fd8610471f9b6afd\",\n          \"name\": \"electronics\"\n        },\n        \"price\": 1500,\n        \"stock\": 490,\n        \"inStock\": true,\n        \"createdAt\": \"2026-07-09T12:40:36.396Z\",\n        \"updatedAt\": \"2026-07-10T17:43:53.928Z\",\n        \"__v\": 0\n      }\n    ],\n    \"pagination\": {\n      \"totalProducts\": 22,\n      \"totalPages\": 22,\n      \"currentPage\": 1,\n      \"limit\": 1\n    }\n  }\n}\n\n ```\n\n### Environment Variables\n\n- `{{baseUrl}}` — The base URL of the API (configured in the active environment)."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Product By Id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{productId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "{{productId}}"
+              ]
+            },
+            "description": "Retrieves a single product by its MongoDB ObjectId. The category field is populated with its name and description.\n\n## Path Parameters\n\n| Parameter | Type | Required | Description |\n| --- | --- | --- | --- |\n| `productId` | `string` (MongoDB ObjectId) | Yes | The unique ID of the product to retrieve |\n\n## Authentication\n\nNo authentication required.\n\n## Response\n\n**200 OK**\n\n``` json\n{\n  \"message\": \"Product found!\",\n  \"data\": {\n    \"_id\": \"string\",\n    \"name\": \"string\",\n    \"description\": \"string\",\n    \"images\": \"string\",\n    \"brand\": \"string\",\n    \"category\": {\n      \"_id\": \"string\",\n      \"name\": \"string\",\n      \"description\": \"string\"\n    },\n    \"price\": 0,\n    \"stock\": 0,\n    \"inStock\": true,\n    \"createdAt\": \"string (ISO 8601)\",\n    \"updatedAt\": \"string (ISO 8601)\"\n  }\n}\n\n ```\n\n## Error Responses\n\n| Status | Message | Description |\n| --- | --- | --- |\n| `404` | `Product not found` | No product exists with the given ID |\n\n## Notes\n\n- The `inStock` field is automatically computed — it is `true` when `stock > 0`.\n    \n- The `{{productId}}` variable in the URL should be set in the active environment."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Product",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();\r",
+                  "pm.environment.set(\"productId\", response.data._id);"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"name\": \"Television\",\r\n    \"description\": \"The best television of its generation\",\r\n    \"images\": \"https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcRq7uZ0qB_iowBAuNWPJsvc4fpDOVVJJDGNeMoofEdA4qUNWqVe5hBD3i4HF8W7-P1YOwhw6LgyQnu6WxY6tYrrA--8GSFXt6T-GXTqm3opDHSJqG2n786j-vOEOGsz_A&usqp=CAc\",\r\n    \"brand\": \"Samsung\",\r\n    \"category\": \"{{categoryId}}\",\r\n    \"price\": 337699,\r\n    \"stock\": 100000,\r\n    \"inStock\": true\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            },
+            "description": "## Create Product\n\nCreates a new product in the system and adds it to the product catalog.\n\n---\n\n### HTTP Method & URL\n\n```\nPOST {{baseUrl}}/api/products\n\n ```\n\n> `baseUrl` is an environment variable defined in the active environment (e.g., `E-Commerce API Dev`). \n  \n\n---\n\n### Authentication\n\nNo authentication is configured directly on this request.\n\n---\n\n### Request Body\n\nThe request body must be sent as **JSON** (`Content-Type: application/json`).\n\n| Field | Type | Required | Description | Example |\n| --- | --- | --- | --- | --- |\n| `name` | `string` | ✅ Yes | The name of the product. | `\"Television\"` |\n| `description` | `string` | ✅ Yes | A short description of the product. | `\"The best television of its generation\"` |\n| `images` | `string` | ✅ Yes | URL pointing to the product's image. | `\"https://example.com/images/tv.jpg\"` |\n| `brand` | `string` | ✅ Yes | The brand name of the product. | `\"Samsung\"` |\n| `category` | `string / number` | ✅ Yes | The ID of the category this product belongs to. Uses the `{{categoryId}}` environment variable. | `{{categoryId}}` |\n| `price` | `number` | ✅ Yes | Price of the product in the smallest currency unit (e.g., cents or piastres). | `337699` |\n| `stock` | `number` | ✅ Yes | Total available stock quantity. | `100000` |\n| `inStock` | `boolean` | ✅ Yes | Indicates whether the product is currently available for purchase. | `true` |\n\n---\n\n### Example Request Body\n\n``` json\n{\n  \"name\": \"Television\",\n  \"description\": \"The best television of its generation\",\n  \"images\": \"https://example.com/images/tv.jpg\",\n  \"brand\": \"Samsung\",\n  \"category\": \"{{categoryId}}\",\n  \"price\": 337699,\n  \"stock\": 100000,\n  \"inStock\": true\n}\n\n ```\n\n---\n\n### Notes\n\n- **`baseUrl`** — Defined as an environment variable. Make sure the correct environment (e.g., `E-Commerce API Dev`) is selected before sending the request.\n    \n- **`category`** — Uses the `{{categoryId}}` environment variable. Ensure `categoryId` is set in your active environment to a valid category ID before sending.\n    \n- **`price`** — Should be provided in the smallest currency unit (e.g., `337699` represents 3376.99 in a two-decimal currency like EGP or USD)."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Product",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"price\": 100000\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{productId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "{{productId}}"
+              ]
+            },
+            "description": "## Update Product\n\nPartially updates an existing product's details. Use this endpoint to modify one or more fields of a product without replacing the entire resource.\n\n---\n\n### Method & URL\n\n`PATCH {{baseUrl}}/api/products/{{productId}}`\n\n---\n\n### Path Parameters\n\n| Variable | Description |\n| --- | --- |\n| `baseUrl` | The base URL of the API (e.g. `http://localhost:3000`) |\n| `productId` | The unique identifier of the product to update |\n\n---\n\n### Request Body\n\nSend a JSON object containing only the fields you want to update.\n\n| Field | Type | Description |\n| --- | --- | --- |\n| `price` | `number` | The new price of the product |\n\n**Example:**\n\n``` json\n{\n    \"price\": 100000\n}\n\n ```\n\n---\n\n### Notes\n\n- This is a **partial update** (`PATCH`), so only the fields included in the request body will be changed.\n    \n- Make sure `productId` is set in your active environment before sending the request."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Product",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{productId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "{{productId}}"
+              ]
+            },
+            "description": "Deletes a product from the catalog by its unique identifier.\n\n## Path Variables\n\n| Variable | Description |\n|---|---|\n| `productId` | The unique identifier of the product to delete. |\n\n## Variables\n\n| Variable | Description |\n|---|---|\n| `baseUrl` | The base URL of the API (e.g. `http://localhost:3000`). |\n\n## Responses\n\n| Status Code | Description |\n|---|---|\n| `200 OK` | Product successfully deleted. |\n| `404 Not Found` | No product found with the given `productId`. |\n| `500 Internal Server Error` | An unexpected server error occurred. |\n\n## Notes\n- This action is **irreversible**. Once a product is deleted, it cannot be recovered.\n- Ensure the correct `productId` is set in the active environment before sending this request."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Product by minPrice&maxPrice",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?minPrice=10000&maxPrice=500000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "minPrice",
+                  "value": "10000"
+                },
+                {
+                  "key": "maxPrice",
+                  "value": "500000"
+                }
+              ]
+            },
+            "description": "Retrieves a list of products filtered by a price range.\n\n**Method:** GET  \n**Endpoint:** `{{baseUrl}}/api/products`\n\n### Query Parameters\n\n| Parameter  | Type   | Required | Description                                      |\n|------------|--------|----------|--------------------------------------------------|\n| `minPrice` | number | Yes      | The minimum price (inclusive) to filter products by. |\n| `maxPrice` | number | Yes      | The maximum price (inclusive) to filter products by. |\n\n### Example Request\n\n```\nGET {{baseUrl}}/api/products?minPrice=50000&maxPrice=100000\n```\n\n### Notes\n- Both `minPrice` and `maxPrice` must be provided to define the price range.\n- Returns all products whose price falls within the specified range (inclusive on both ends).\n- The `baseUrl` variable should be set in your active environment."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Product By Category",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?category={{categoryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "category",
+                  "value": "{{categoryId}}"
+                }
+              ]
+            },
+            "description": "## Get Product By Category\n\nRetrieves a list of products that belong to a specific category.\n\n### Method\n\n`GET`\n\n### Endpoint\n\n`{{baseUrl}}/api/products`\n\n### Query Parameters\n\n| Parameter | Type | Required | Description |\n| --- | --- | --- | --- |\n| `category` | string | Yes | The ID of the category to filter products by. Uses the `{{categoryId}}` variable. |\n\n### Example Request\n\n```\nGET {{baseUrl}}/api/products?category={{categoryId}}\n\n ```\n\n### Response\n\nReturns an array of product objects that belong to the specified category.\n\n### Notes\n\n- Ensure the `baseUrl` and `categoryId` environment variables are set in the active environment before sending this request.\n    \n- Use the **Get All Categories** request to retrieve available category IDs."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Product By name or description",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=television",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "television"
+                }
+              ]
+            },
+            "description": "## Get Products by Name or Description\n\nRetrieves a paginated list of products, with optional filtering by a search term. When the `search` query parameter is provided, the endpoint performs a **case-insensitive partial match** against both the product's `name` and `description` fields using a MongoDB `$or` regex query.\n\n---\n\n### Endpoint\n\n```\nGET /api/products\n\n ```\n\n---\n\n### Query Parameters\n\n| Parameter | Type | Required | Description |\n| --- | --- | --- | --- |\n| `search` | String | No | Filters products whose `name` **or** `description` contains the given term (case-insensitive). |\n| `minPrice` | Number | No | Returns only products with a price greater than or equal to this value. |\n| `maxPrice` | Number | No | Returns only products with a price less than or equal to this value. |\n| `inStock` | Boolean | No | Set to `true` to return only in-stock products, `false` for out-of-stock. |\n| `category` | String | No | Filter by category ID. |\n\n---\n\n### Search Logic\n\nWhen `search` is supplied, the controller builds the following MongoDB filter:\n\n``` js\nfilter.$or = [\n  { name: { $regex: search, $options: \"i\" } },\n  { description: { $regex: search, $options: \"i\" } }\n];\n\n ```\n\nThis means a search for `\"television\"` will match any product whose name **or** description contains the word \"television\" (regardless of case).\n\n---\n\n### Example Request\n\n```\nGET {{baseUrl}}/api/products?search=television\n\n ```\n\n---\n\n### Example Response\n\n``` json\n{\n  \"status\": true,\n  \"message\": \"Products retrieved successfully\",\n  \"data\": {\n    \"products\": [\n      {\n        \"_id\": \"64abc123...\",\n        \"name\": \"samsung television\",\n        \"description\": \"A 55-inch 4K smart television with HDR support.\",\n        \"images\": \"https://example.com/tv.jpg\",\n        \"brand\": \"Samsung\",\n        \"category\": {\n          \"_id\": \"64cat456...\",\n          \"name\": \"Electronics\"\n        },\n        \"price\": 799.99,\n        \"stock\": 15,\n        \"inStock\": true,\n        \"createdAt\": \"2024-01-10T10:00:00.000Z\",\n        \"updatedAt\": \"2024-01-10T10:00:00.000Z\"\n      }\n    ],\n    \"pagination\": {\n      \"totalProducts\": 1,\n      \"totalPages\": 1,\n      \"currentPage\": 1,\n      \"limit\": 1\n    }\n  }\n}\n\n ```\n\n---\n\n### Response Fields\n\n| Field | Description |\n| --- | --- |\n| `products` | Array of matching product documents. Each product includes its populated `category` (name only). |\n| `pagination.totalProducts` | Total number of documents in the collection. |\n| `pagination.totalPages` | Total number of pages based on the limit. |\n| `pagination.currentPage` | The current page number. |\n| `pagination.limit` | Number of products per page. |\n\n---\n\n### Error Responses\n\n| Status | Description |\n| --- | --- |\n| `400` | Invalid pagination values (page or limit less than 1). |\n| `500` | Internal server error. |"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Categories",
+      "item": [
+        {
+          "name": "Get All Categories",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "categories"
+              ]
+            },
+            "description": "# Get All Categories\n\nRetrieves a list of all product categories available in the catalog. Use this endpoint to populate category menus, filter products by category, or display category listings in the storefront.\n\n---\n\n## Endpoint\n\n**Method:** `GET`  \n**URL:** `{{baseUrl}}/api/categories`\n\n> `baseUrl` is an environment variable. Make sure the **E-Commerce API Dev** environment (or your target environment) is selected so that `{{baseUrl}}` resolves to the correct base URL. \n  \n\n---\n\n## Request Details\n\n| Component | Details |\n| --- | --- |\n| Query Params | None |\n| Headers | None required |\n| Request Body | None |\n\n---\n\n## Expected Response\n\nA successful request returns an array of category objects.\n\n**Status:** `200 OK`\n\n``` json\n{\n  \"status\": true,\n  \"message\": \"Categories found\",\n  \"data\": [\n    {\n      \"_id\": \"64a1f2c3e4b0a1b2c3d4e5f6\",\n      \"name\": \"Electronics\",\n      \"description\": \"Devices and gadgets\",\n      \"createdAt\": \"2026-01-01T00:00:00.000Z\",\n      \"updatedAt\": \"2026-01-01T00:00:00.000Z\"\n    }\n  ]\n}\n\n ```\n\n---\n\n## Error Responses\n\n| Status | Description |\n| --- | --- |\n| `500 Internal Server Error` | An unexpected server error occurred (e.g., database query failure). |\n\n---\n\n## Notes\n\n- No authentication is required for this endpoint.\n    \n- The `baseUrl` variable must be set in the active environment (e.g., **E-Commerce API Dev**) before sending the request.\n    \n- Each category object includes an `_id` that can be used with other endpoints (e.g., filter products by category using `{{categoryId}}`)."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Category By Id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/categories/{{categoryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "categories",
+                "{{categoryId}}"
+              ]
+            },
+            "description": "## Get Category By Id\n\nRetrieves a single category resource identified by its unique ID. Use this endpoint to fetch detailed information about a specific product category.\n\n---\n\n### HTTP Method & URL\n\n```\nGET {{baseUrl}}/api/categories/{{categoryId}}\n\n ```\n\n---\n\n### Path Variables\n\n| Variable | Description |\n| --- | --- |\n| `baseUrl` | The base URL of the API server (e.g., `https://api.example.com`). Defined in the active environment. |\n| `categoryId` | The unique identifier of the category to retrieve. Defined in the active environment or set manually. |\n\n---\n\n### Successful Response\n\n**Status Code:** `200 OK`\n\nReturns a single **category object**. Example response body:\n\n``` json\n{\n  \"id\": \"{{categoryId}}\",\n  \"name\": \"Electronics\",\n  \"description\": \"All electronic devices and accessories\",\n  \"createdAt\": \"2024-01-15T10:30:00Z\",\n  \"updatedAt\": \"2024-06-01T08:00:00Z\"\n}\n\n ```\n\n---\n\n### Notes\n\n- Ensure the `categoryId` variable is set in your active environment before sending the request.\n    \n- If the category does not exist, the API will typically return a `404 Not Found` response.\n    \n- No request body or query parameters are required for this endpoint.\n    \n- Authentication may be required depending on the API configuration — check the collection-level auth settings."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Category",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();\r",
+                  "pm.environment.set(\"categoryId\", response.data._id);"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"name\": \"electronics\",\r\n    \"description\": \"All electronics in existence\",\r\n    \"slug\": \"electronics\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "categories"
+              ]
+            },
+            "description": "## Create Category\n\nCreates a new product category in the system.\n\n**Endpoint:** `POST {{baseUrl}}/api/categories`\n\n---\n\n### Request Body\n\nThe request body must be sent as **JSON**.\n\n| Field | Type | Required | Description |\n| --- | --- | --- | --- |\n| `name` | string | Yes | The display name of the category (e.g. `Sports`) |\n| `description` | string | Yes | A short description of the category |\n| `slug` | string | Yes | A URL-friendly identifier for the category |\n\n**Example:**\n\n``` json\n{\n    \"name\": \"Sports\",\n    \"description\": \"All sports tools available\",\n    \"slug\": \"sports\"\n}\n\n ```\n\n---\n\n### Responses\n\n| Status | Meaning | Description |\n| --- | --- | --- |\n| `201` | Created | Category was successfully created |\n| `400` | Bad Request | Missing or invalid fields in the request body |\n| `409` | Conflict | A category with the same name or slug already exists |\n| `500` | Internal Server Error | An unexpected server error occurred |\n\n---\n\n### Notes\n\n- The `slug` field should be lowercase and hyphen-separated (e.g. `sports-equipment`).\n    \n- The `{{baseUrl}}` variable should be set in your active environment."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Category",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"description\": \"All sports rare items out there\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/categories/{{categoryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "categories",
+                "{{categoryId}}"
+              ]
+            },
+            "description": "## Update Category\n\nPartially updates an existing category using its unique identifier.\n\n### Endpoint\n\n`PATCH {{baseUrl}}/api/categories/{{categoryId}}`\n\n### Path Variables\n\n| Variable | Description |\n| --- | --- |\n| `categoryId` | The unique ID of the category to update. Sourced from the `categoryId` environment variable. |\n\n### Request Body\n\nSend a JSON object containing only the fields you want to update.\n\n``` json\n{\n    \"description\": \"All sports rare items out there\"\n}\n\n ```\n\n| Field | Type | Description |\n| --- | --- | --- |\n| `description` | `string` | A new description for the category. |\n\n### Notes\n\n- Uses `PATCH` semantics — only the provided fields are updated; omitted fields remain unchanged.\n    \n- The `baseUrl` and `categoryId` values are supplied by the active environment (`E-Commerce API Dev`)."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Category",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/categories/{{categoryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "categories",
+                "{{categoryId}}"
+              ]
+            },
+            "description": "## Delete Category\n\nPermanently deletes a specific category from the system by its unique identifier. This action removes the category record and cannot be undone.\n\n---\n\n### HTTP Method & URL\n\n```\nDELETE {{baseUrl}}/api/categories/{{categoryId}}\n\n ```\n\n---\n\n### Path Parameters\n\n| Parameter | Type | Required | Description |\n| --- | --- | --- | --- |\n| `categoryId` | string | ✅ Yes | The unique identifier of the category to delete. |\n\n> **Environment Variable:** `{{baseUrl}}` is defined in the active environment (`E-Commerce API Dev`) and represents the base URL of the API server (e.g., `http://localhost:3000`). Make sure the correct environment is selected before sending this request. \n  \n\n---\n\n### Expected Behavior\n\n#### ✅ Success\n\n- **200 OK** — The category was successfully deleted.\n    \n\n#### ❌ Failure\n\n- **404 Not Found** — No category exists with the provided `categoryId`.\n    \n- **400 Bad Request** — The `categoryId` parameter is missing or invalid.\n    \n- **500 Internal Server Error** — An unexpected server error occurred.\n    \n\n---\n\n### ⚠️ Important Notes\n\n- **This action is irreversible.** Once a category is deleted, it cannot be recovered.\n    \n- Ensure that any products or resources associated with this category are handled appropriately before deletion to avoid orphaned data.\n    \n- The `categoryId` environment variable can be set in the `E-Commerce API Dev` environment or captured dynamically from a previous request's response using a script."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "Get All Orders",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            },
+            "description": "## Get All Orders\n\nThis endpoint fetches every order record available in the database and returns them as a JSON array. It is typically used to display an order history or admin dashboard view.\n\n---\n\n### Request\n\n| Property | Value |\n| --- | --- |\n| **Method** | `GET` |\n| **URL** | `{{baseUrl}}/api/orders` |\n| **Auth** | None |\n| **Body** | None |\n\n> **Note:** `{{baseUrl}}` is an environment variable. Set it in your active environment (e.g. `http://localhost:3000`) before sending the request. \n  \n\n---\n\n### Response\n\n**Status:** `200 OK`\n\nReturns a JSON array of order objects. Each object represents a single order in the system.\n\n``` json\n[\n  {\n    \"id\": \"<ObjectId>\",\n    \"userId\": 42,\n    \"status\": \"pending\",\n    \"totalPrice\": 99.99,\n    \"createdAt\": \"2024-01-15T10:30:00.000Z\"\n  },\n  {\n    \"id\": \"<ObjectId>\",\n    \"userId\": 7,\n    \"status\": \"delivered\",\n    \"totalPrice\": 149.50,\n    \"createdAt\": \"2024-01-16T08:00:00.000Z\"\n  }\n]\n\n ```\n\n---\n\n### Usage Notes\n\n- No filters or pagination parameters are required for this endpoint.\n    \n- Useful for administrative views where all orders need to be listed at once.\n    \n- Pair with the `{{orderId}}` variable to drill into a specific order using a **Get Order by ID** request."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Order By Id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{orderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{orderId}}"
+              ]
+            },
+            "description": "## Get Order By Id\n\nRetrieves a single order by its unique ID.\n\n## Path Parameters\n\n| Parameter | Type | Required | Description |\n| --- | --- | --- | --- |\n| `orderId` | `string` | Yes | The MongoDB ObjectId of the order to retrieve. |\n\n## Response\n\n**200 OK**\n\n``` json\n{\n  \"status\": \"success\",\n  \"message\": \"Order was found\",\n  \"data\": {\n    \"_id\": \"64abc123...\",\n    \"orderNumber\": \"ORD-001\",\n    \"items\": [\n      {\n        \"product\": {\n          \"_id\": \"64def456...\",\n          \"name\": \"Product Name\",\n          \"price\": 29.99\n        },\n        \"name\": \"Product Name\",\n        \"price\": 29.99,\n        \"quantity\": 2,\n        \"_id\": \"<ObjectId>\"\n      }\n    ],\n    \"totalPrice\": 59.98,\n    \"status\": \"pending\",\n    \"shippingAddress\": \"123 Main St, City, Country\",\n    \"createdAt\": \"2024-01-15T10:30:00.000Z\",\n    \"updatedAt\": \"2024-01-15T10:30:00.000Z\"\n  }\n}\n\n ```\n\nThe `status` field on the order can be one of: `pending`, `processing`, `shipped`, `delivered`, `cancelled`.\n\nEach item in `items` has its `product` field populated with the product's `name` and `price`.\n\n## Error Responses\n\n| Status | Message | Description |\n| --- | --- | --- |\n| `400` | `Invalid Id format` | The provided `orderId` is not a valid MongoDB ObjectId. |\n| `404` | `Order not found` | No order exists with the given ID. |\n| `500` | `Internal server error` | An unexpected server-side error occurred. |\n\n## Notes\n\n- No authentication is required for this endpoint.\n    \n- The `orderId` variable in the URL corresponds to the `{{orderId}}` environment variable."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Status",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{orderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{orderId}}"
+              ]
+            },
+            "description": "## Update Status\n\nUpdates the status of an existing order identified by its unique ID. Use this endpoint to transition an order through its lifecycle (e.g. from `pending` to `processing`, or from `shipped` to `delivered`).\n\n---\n\n### HTTP Method & URL\n\n```\nPATCH {{baseUrl}}/api/orders/{{orderId}}\n\n ```\n\n---\n\n### Path Parameters\n\n| Parameter | Type | Required | Description |\n| --- | --- | --- | --- |\n| `orderId` | `string` | Yes | The unique MongoDB ObjectId of the order to update. Sourced from the `orderId` environment variable. |\n\n> **Environment Variable:** `{{baseUrl}}` is defined in the active environment (`E-Commerce API Dev`) and represents the base URL of the API server (e.g., `http://localhost:3000`). Make sure the correct environment is selected before sending this request. \n  \n\n---\n\n### Request Body\n\nSend a JSON object with the new status value.\n\n``` json\n{\n  \"status\": \"processing\"\n}\n\n ```\n\n| Field | Type | Required | Description |\n| --- | --- | --- | --- |\n| `status` | `string` | Yes | The new status for the order. Accepted values: `pending`, `processing`, `shipped`, `delivered`, `cancelled`. |\n\n---\n\n### Responses\n\n| Status | Meaning | Description |\n| --- | --- | --- |\n| `200 OK` | Success | The order status was successfully updated. Returns the updated order object. |\n| `400 Bad Request` | Invalid input | The provided status value is missing or not one of the accepted values. |\n| `404 Not Found` | Order not found | No order exists with the given `orderId`. |\n| `500 Internal Server Error` | Server error | An unexpected error occurred on the server. |\n\n#### Example Success Response\n\n``` json\n{\n  \"status\": true,\n  \"message\": \"Order status updated\",\n  \"data\": {\n    \"_id\": \"<ObjectId>\",\n    \"status\": \"processing\",\n    \"totalPrice\": 99.99,\n    \"updatedAt\": \"2024-01-16T12:00:00.000Z\"\n  }\n}\n\n ```\n\n---\n\n### Notes\n\n- This endpoint uses `PATCH` semantics — only the `status` field is updated; all other order fields remain unchanged.\n    \n- Ensure `orderId` is set in your active environment before sending the request."
+          },
+          "response": []
+        },
+        {
+          "name": "Checkout Order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();\r",
+                  "pm.environment.set(\"orderId\", json.data._id);"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"shippingAddress\": \"123 Main St, Cairo, Egypt\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            },
+            "description": "## Checkout Order\n\nConverts the current cart into a confirmed order. This endpoint reads all items directly from the active cart, validates stock availability, decrements product stock, clears the cart, and persists a new order record.\n\n---\n\n### HTTP Method & URL\n\n```\nPOST {{baseUrl}}/api/orders\n\n ```\n\n---\n\n### Request Body\n\nSend a JSON object with the shipping address. All other order data (items, prices, total) is pulled automatically from the cart.\n\n| Field | Type | Required | Description |\n| --- | --- | --- | --- |\n| `shippingAddress` | `string` | ✅ Yes | The delivery address for the order. |\n\n**Example:**\n\n``` json\n{\n  \"shippingAddress\": \"123 Main St, Cairo, Egypt\"\n}\n\n ```\n\n> **Environment Variable:** `{{baseUrl}}` is defined in the active environment (`E-Commerce API Dev`) and represents the base URL of the API server (e.g., `http://localhost:3000`). Make sure the correct environment is selected before sending this request. \n  \n\n---\n\n### Business Logic\n\n1. Fetches the current cart and populates full product details for each item.\n    \n2. Returns `400` if the cart is empty or does not exist.\n    \n3. Validates that every item has sufficient stock — returns `400` if any item is out of stock.\n    \n4. Creates a new order, copying each item's `product`, `name`, `price`, and `quantity` from the cart.\n    \n5. Decrements the `stock` of each product by the ordered quantity.\n    \n6. Clears the cart (sets items to an empty array).\n    \n7. Saves the order and the cleared cart, then responds with the created order.\n    \n\n---\n\n### Responses\n\n#### ✅ 201 Created — Checkout successful\n\n``` json\n{\n  \"message\": \"Checkout was successful\",\n  \"data\": {\n    \"_id\": \"64abc123...\",\n    \"orderNumber\": \"64xyz789...\",\n    \"items\": [\n      {\n        \"product\": \"64def456...\",\n        \"name\": \"Wireless Headphones\",\n        \"price\": 49.99,\n        \"quantity\": 2\n      }\n    ],\n    \"totalPrice\": 99.98,\n    \"status\": \"pending\",\n    \"shippingAddress\": \"123 Main St, Cairo, Egypt\",\n    \"createdAt\": \"2024-01-15T10:30:00.000Z\",\n    \"updatedAt\": \"2024-01-15T10:30:00.000Z\"\n  }\n}\n\n ```\n\n#### ❌ 400 Bad Request — Cart is empty\n\n``` json\n{\n  \"message\": \"No products to checkout\"\n}\n\n ```\n\n#### ❌ 400 Bad Request — Insufficient stock\n\n``` json\n{\n  \"message\": \"A product or more is out of stock\"\n}\n\n ```\n\n---\n\n### Order Fields\n\n| Field | Type | Description |\n| --- | --- | --- |\n| `_id` | `ObjectId` | Unique identifier for the order. |\n| `orderNumber` | `ObjectId` | Auto-generated unique order number. |\n| `items` | `Array` | List of ordered items, each with `product`, `name`, `price`, and `quantity`. |\n| `totalPrice` | `number` | Total cost of the order, copied from the cart. |\n| `status` | `string` | Order lifecycle status. Starts as `pending`. Possible values: `pending`, `processing`, `shipped`, `delivered`, `cancelled`. |\n| `shippingAddress` | `string` | Delivery address provided in the request body. |\n| `createdAt` | `Date` | Timestamp when the order was created. |\n| `updatedAt` | `Date` | Timestamp of the last update. |\n\n---\n\n### Notes\n\n- The `totalPrice` is taken directly from the cart — it is not recalculated in this endpoint.\n    \n- A new order always starts with `status: \"pending\"`.\n    \n- After a successful checkout, the cart is emptied automatically.\n    \n- Ensure your cart has items before calling this endpoint."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
