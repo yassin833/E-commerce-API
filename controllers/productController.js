@@ -71,7 +71,18 @@ async function getProductById(req, res, next) {
 }
 
 async function createProduct(req, res, next) {
-    const newProduct = await Product.create(req.body);
+    const { name, description, images, brand, category, price, stock } = req.body;
+    const newProduct = new Product({
+        name,
+        description,
+        images,
+        brand,
+        category,
+        price,
+        stock,
+        inStock: stock > 0
+    });
+    await newProduct.save();
     return successMessage(res, "Product was successfully created", newProduct, undefined, 201);
 }
 
@@ -85,6 +96,7 @@ async function updateProduct(req, res, next) {
     }
 
     Object.assign(productToUpdate, update);
+    productToUpdate.inStock = productToUpdate.stock > 0;
     await productToUpdate.save();
     return successMessage(res, "Product is updated successfully", productToUpdate, undefined, 200);
     //Using Object.assign() and save() ensures pre('save') middleware runs.

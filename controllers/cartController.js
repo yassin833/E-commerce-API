@@ -42,7 +42,7 @@ async function getCart(req, res, next) {
     if (!cart) {
         return next(new AppError("Cart not found", 404));
     }
-    return successMessage(res, "Cart was retrieved successfully", cart, undefined, 200);
+    return successMessage(res, "Cart was found", cart, undefined, 200);
 }
 
 async function updateCart(req, res, next) {
@@ -73,7 +73,7 @@ async function updateCart(req, res, next) {
         itemToUpdate.quantity = quantity;
     }
     await cartToUpdate.save();
-    return successMessage(res, "Cart updated successfully", cartToUpdate, undefined, 200);
+    return successMessage(res, "Cart item quantity updated successfully", cartToUpdate, undefined, 200);
 }
 
 async function deleteItem(req, res, next) {

@@ -46,7 +46,7 @@ const productSchema = new mongoose.Schema({
     inStock: {
         type: Boolean,
         required: [true, "Product's state must be marked (in stock/out of stock"],
-        default: false
+        default: true
     }
 }, {timestamps: true});
 

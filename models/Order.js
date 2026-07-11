@@ -4,8 +4,7 @@ const orderSchema = new mongoose.Schema({
     orderNumber: {
         type: mongoose.Schema.Types.ObjectId,
         required: [true, "Order number is required"],
-        unique: true,
-        min: [1, "Order number cannot be less than 1"]
+        unique: true
     },
     items: [
         {
