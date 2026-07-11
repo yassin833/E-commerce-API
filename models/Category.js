@@ -5,6 +5,7 @@ const categorySchema = new mongoose.Schema({
         type: String,
         required: [true, "Category name is required"],
         trim: true,
+        lowercase: true,
         unique: [true, "Category already exists"]
     },
     description: {
