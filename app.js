@@ -33,7 +33,6 @@ app.use((err, req, res, next) => {
     else if (err.code === 11000) {
         return sendError(res, "Resource already exists", undefined, "fail", 409);
     }
-    console.log(err.stack);
     sendError(res, message, err.data, status, statusCode);
 });
 

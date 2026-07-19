@@ -9,7 +9,6 @@ async function checkout(req, res, next) {
     if (!cart || cart.items.length === 0) {
         return next(new AppError("No products to checkout", 400));
     }
-    console.log(JSON.stringify(cart.items, null, 2));
     const rawNotInStockList = cart.items.filter(item =>{
         if (!item.product) return true;
         //check if the quantity in stock is available before checkout
