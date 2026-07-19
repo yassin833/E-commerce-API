@@ -30,10 +30,11 @@ app.use((err, req, res, next) => {
     else if (err.name === "CastError") {
         return sendError(res, "Invalid Id format", undefined, "fail", 400);
     }
-    if (err.code === 11000) {
+    else if (err.code === 11000) {
         return sendError(res, "Resource already exists", undefined, "fail", 409);
     }
-    sendError(res, message, undefined, status, statusCode);
+    console.log(err.stack);
+    sendError(res, message, err.data, status, statusCode);
 });
 
 module.exports = app;

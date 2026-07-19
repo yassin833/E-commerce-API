@@ -1,11 +1,15 @@
 const Product = require("../models/Product.js");
+const Category = require("../models/Category.js");
+const Cart = require("../models/Cart.js");
 const {successMessage} = require("../utils/messages.js");
 const {AppError} = require("../middleware/errorHandler.js");
 
 async function getProducts(req, res, next) {
-    const page = parseInt(req.query.page, 10) || 1;
-    const limit = parseInt(req.query.limit, 10) || 1;
-    const skip = (page - 1) * limit;
+    //if the query value is NaN
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const limit = Math.max(1, parseInt(req.query.limit, 10) || 10);
+    const safeLimit = Math.min(limit, 100);
+    const skip = (page - 1) * safeLimit;
 
     if (page < 1 || limit < 1) {
         return next(new AppError("Invalid pagination values", 400));
@@ -72,6 +76,13 @@ async function getProductById(req, res, next) {
 
 async function createProduct(req, res, next) {
     const { name, description, images, brand, category, price, stock } = req.body;
+    const categoryFound = await Category.findById(category);
+    if (!categoryFound) {
+        return next(new AppError("Category doesn't exist", 404));
+    }
+    if (!Number.isInteger(stock)) {
+        return next(new AppError("stock count has to be an integer", 400));
+    }
     const newProduct = new Product({
         name,
         description,
@@ -108,6 +119,11 @@ async function deleteProduct(req, res, next) {
     if (!productToDelete) {
         return next(new AppError("Product not found", 404));
     }
+    //this deletes the cart items from the cart after the product had been deleted
+    await Cart.updateMany(
+        { "items.product": productId },
+        { $pull: { items: { product: productId } } }
+    );
     return successMessage(res, "Product deleted successfully", productToDelete, undefined, 200);
 }
 

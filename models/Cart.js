@@ -1,4 +1,5 @@
 const mongoose = require("mongoose");
+const { AppError } = require("../middleware/errorHandler");
 
 const cartSchema = new mongoose.Schema({
     items: [
@@ -27,6 +28,10 @@ const cartSchema = new mongoose.Schema({
 }, {timestamps: true});
 
 cartSchema.pre("save", function() {
+    const quantityNotInteger = this.items.some(item => !Number.isInteger(item.quantity));
+    if (quantityNotInteger) {
+        throw new AppError("Quantity must be an integer", 400);
+    }
     if (this.items.length !== 0) {
         this.totalPrice = this.items.reduce((total, item) => {
             return total + (item.price * item.quantity);

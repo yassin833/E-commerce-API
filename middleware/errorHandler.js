@@ -2,9 +2,10 @@ const asyncHandler = (fn) => (req, res, next) =>
     Promise.resolve(fn(req, res, next)).catch(next);
 
 class AppError extends Error {
-    constructor(message, statusCode) {
+    constructor(message, statusCode, data = null) {
         super(message);
         this.statusCode = statusCode;
+        this.data = data;
         this.status = `${statusCode}`.startsWith("4") ? "fail" : "error";
         this.isOperational = true;//marks the error as an expected one
         Error.captureStackTrace(this, this.constructor);
