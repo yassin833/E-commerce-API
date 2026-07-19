@@ -9,13 +9,21 @@ async function checkout(req, res, next) {
     if (!cart || cart.items.length === 0) {
         return next(new AppError("No products to checkout", 400));
     }
-    const allInStock = cart.items.every(item =>
+    const rawNotInStockList = cart.items.filter(item =>{
+        if (!item.product) return true;
         //check if the quantity in stock is available before checkout
-        item.product.stock >= item.quantity
-    );
-    if (!allInStock) {
-        return next(new AppError("A product or more is out of stock", 400));
-    }
+        return item.product.stock < item.quantity
+    });
+    if (rawNotInStockList.length !== 0) {
+        const notInStockList = [];
+        rawNotInStockList.forEach((item) => {
+            const productName = item.product.name;
+            notInStockList.push({
+                name: productName
+            });
+        });
+        return next(new AppError("Products not available", 400, notInStockList));
+        }
     const order = new Order();
     for (const item of cart.items) {
         order.items.push({

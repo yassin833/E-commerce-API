@@ -23,13 +23,25 @@ async function createCategory(req, res, next) {
     if (existingCategory) {
         return next(new AppError("Category already exists", 409));
     }
-    const newCategory = await Category.create(req.body);
+    //ensures that the pre save function works
+    const {name, description} = req.body;
+    const slug = name.toLowerCase().trim().replace(/ +/g, "-");
+    const newCategory = new Category({
+        name,
+        description,
+        slug
+    });
+    await newCategory.save();
     return successMessage(res, "Category was successfully created", newCategory, undefined, 201);
 }
 
 async function updateCategory(req, res, next) {
     const id = req.params.id;
-    const update = req.body;
+    const update = {...req.body};
+
+    if (update.name) {
+        update.slug = update.name.toLowerCase().trim().replace(/ +/g, "-");
+    }
     const categoryToUpdate = await Category.findByIdAndUpdate(id, update, {
         new: true, runValidators: true
     });

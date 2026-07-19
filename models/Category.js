@@ -10,7 +10,6 @@ const categorySchema = new mongoose.Schema({
     },
     description: {
         type: String,
-        required: [true, "Category description is required"],
         trim: true
     },
     slug: {
@@ -19,6 +18,11 @@ const categorySchema = new mongoose.Schema({
         trim: true
     }
 }, {timestamps: true});
+
+categorySchema.pre("save", function() {
+    const slug = this.name.replace(/ +/g, "-");
+    this.slug = slug;
+});
 
 const Category = mongoose.model("Category", categorySchema);
 module.exports = Category;
