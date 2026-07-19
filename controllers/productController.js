@@ -115,7 +115,8 @@ async function updateProduct(req, res, next) {
 }
 
 async function deleteProduct(req, res, next) {
-    const productToDelete = await Product.findByIdAndDelete(req.params.id);
+    const productId = req.params.id;
+    const productToDelete = await Product.findByIdAndDelete(productId);
     if (!productToDelete) {
         return next(new AppError("Product not found", 404));
     }
